@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}部门管理 · 简易人脸识别系统{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-end justify-content-between mb-3">
+    <div>
+        <h1 class="h5 mb-1">部门管理</h1>
+        <p class="text-muted small mb-0">人员登记时的部门选项来自这里，停用的部门不再出现在下拉框</p>
+    </div>
+    <button class="btn btn-primary" id="btnNewDept">新增部门</button>
+</div>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body py-3">
+        <form class="row g-2 align-items-end" onsubmit="return false;">
+            <div class="col-sm-6 col-lg-4">
+                <label class="form-label small text-muted mb-1">关键词</label>
+                <input type="text" class="form-control" id="filterKeyword" placeholder="部门名称或备注">
+            </div>
+            <div class="col-sm-3 col-lg-2">
+                <button class="btn btn-outline-primary w-100" id="btnSearch">查询</button>
+            </div>
+            <div class="col-sm-3 col-lg-2">
+                <button class="btn btn-outline-secondary w-100" id="btnReset">重置</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>部门名称</th>
+                    <th style="width:100px">人员数</th>
+                    <th style="width:80px">排序</th>
+                    <th style="width:90px">状态</th>
+                    <th>备注</th>
+                    <th style="width:150px">创建时间</th>
+                    <th style="width:150px" class="text-end">操作</th>
+                </tr>
+            </thead>
+            <tbody id="deptTable">
+                <tr><td colspan="7" class="text-center text-muted py-4">加载中…</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer bg-white d-flex flex-wrap align-items-center justify-content-between">
+        <span class="small text-muted" id="pageInfo">-</span>
+        <nav>
+            <ul class="pagination pagination-sm mb-0" id="pager"></ul>
+        </nav>
+    </div>
+</div>
+
+<div class="modal fade" id="deptModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="deptForm">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deptModalTitle">新增部门</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="deptId">
+                    <div class="mb-3">
+                        <label class="form-label">部门名称 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="deptName" maxlength="50" required
+                               placeholder="如 市场部">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">排序</label>
+                        <input type="number" class="form-control" id="deptSort" value="100"
+                               placeholder="数字越小越靠前">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">状态</label>
+                        <select class="form-select" id="deptActive">
+                            <option value="1" selected>启用</option>
+                            <option value="0">停用</option>
+                        </select>
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label">备注</label>
+                        <input type="text" class="form-control" id="deptRemark" maxlength="200">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="d-none" id="deptConfig"
+     data-list="{% url 'department_list' %}"
+     data-create="{% url 'department_create' %}"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>window.CSRF_TOKEN = "{{ csrf_token }}";</script>
+<script src="{% static 'js/common.js' %}"></script>
+<script src="{% static 'js/departments.js' %}"></script>
+{% endblock %}

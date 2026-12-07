@@ -1,0 +1,305 @@
+:root {
+    --app-navy: #1f2a44;
+    --app-blue: #2f6fed;
+    --app-bg: #f4f6fa;
+}
+
+body {
+    background: var(--app-bg);
+    font-size: 14px;
+    color: #253047;
+}
+
+/* ---------- 导航 ---------- */
+.app-navbar {
+    background: var(--app-navy);
+    box-shadow: 0 1px 8px rgba(20, 30, 50, .18);
+}
+
+.app-navbar .nav-link {
+    color: rgba(255, 255, 255, .72);
+    padding: .55rem .9rem;
+    border-radius: 6px;
+}
+
+.app-navbar .nav-link:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, .08);
+}
+
+.app-navbar .nav-link.active {
+    color: #fff;
+    background: rgba(47, 111, 237, .85);
+}
+
+.app-main {
+    padding: 22px 26px 40px;
+}
+
+.auth-main {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #eef2fa 0%, #dfe7f7 100%);
+}
+
+/* ---------- 登录 ---------- */
+.auth-card {
+    width: 380px;
+    max-width: calc(100% - 32px);
+    background: #fff;
+    border-radius: 14px;
+    padding: 34px 30px 28px;
+    box-shadow: 0 12px 40px rgba(31, 42, 68, .12);
+}
+
+.auth-badge {
+    width: 54px;
+    height: 54px;
+    margin: 0 auto;
+    border-radius: 14px;
+    background: var(--app-navy);
+    color: #fff;
+    font-weight: 700;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ---------- 摄像头 ---------- */
+.camera-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background: #0f1626;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.camera-stage video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+}
+
+.camera-stage video.is-on {
+    display: block;
+}
+
+.camera-stage video.mirrored {
+    transform: scaleX(-1);
+}
+
+.camera-placeholder {
+    position: absolute;
+    inset: 0;
+    color: rgba(255, 255, 255, .5);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.camera-placeholder .placeholder-icon {
+    font-size: 30px;
+    opacity: .6;
+}
+
+.camera-placeholder.is-hidden {
+    display: none;
+}
+
+/* ---------- 识别结果 ---------- */
+.result-card {
+    border-left: 4px solid #c7d2e4;
+    transition: border-color .2s ease;
+}
+
+.result-card[data-result="success"] { border-left-color: #1f9d55; }
+.result-card[data-result="low"] { border-left-color: #d99a00; }
+.result-card[data-result="unmatched"] { border-left-color: #d9480f; }
+.result-card[data-result="no_face"],
+.result-card[data-result="multi_face"],
+.result-card[data-result="too_small"] { border-left-color: #7b8794; }
+
+.result-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #c7d2e4;
+}
+
+.result-card[data-result="success"] .result-dot { background: #1f9d55; }
+.result-card[data-result="low"] .result-dot { background: #d99a00; }
+.result-card[data-result="unmatched"] .result-dot { background: #d9480f; }
+
+.result-message {
+    font-size: 15px;
+    line-height: 1.6;
+    color: #37445c;
+    min-height: 48px;
+}
+
+.person-box {
+    background: #f6f8fc;
+    border-radius: 8px;
+    padding: 6px 12px;
+}
+
+.result-shot {
+    width: 100%;
+    border-radius: 8px;
+    margin-top: 12px;
+    border: 1px solid #e3e9f3;
+}
+
+/* ---------- 人脸照片 ---------- */
+.face-upload {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border: 2px dashed #ccd6e6;
+    border-radius: 10px;
+    background: #fafcff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    overflow: hidden;
+    color: #7b8794;
+    font-size: 13px;
+}
+
+.face-upload:hover {
+    border-color: var(--app-blue);
+    color: var(--app-blue);
+}
+
+.face-upload img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* 摄像头取景：预览镜像显示，拍下来与看到的一致 */
+.face-upload video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1);
+    background: #000;
+}
+
+.face-upload.is-camera {
+    border-style: solid;
+    border-color: var(--app-blue);
+    cursor: default;
+}
+
+.face-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 10px;
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.face-thumb {
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #e3e9f3;
+    background: #fff;
+}
+
+.face-thumb img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    display: block;
+}
+
+.face-thumb .face-del {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    border: none;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    line-height: 1;
+    font-size: 12px;
+    background: rgba(15, 22, 38, .7);
+    color: #fff;
+    padding: 0;
+}
+
+.face-thumb .face-time {
+    font-size: 11px;
+    color: #7b8794;
+    text-align: center;
+    padding: 2px 0;
+}
+
+/* ---------- 看板 ---------- */
+.metric-card .metric-label {
+    font-size: 12px;
+    color: #7b8794;
+}
+
+.metric-card .metric-value {
+    font-size: 26px;
+    font-weight: 600;
+}
+
+.chart-box {
+    width: 100%;
+    height: 300px;
+}
+
+/* ---------- 结果标签 ---------- */
+.badge-result {
+    font-weight: 500;
+    padding: .34em .6em;
+    border-radius: 6px;
+}
+
+.badge-success { background: #e3f6ea; color: #1f7a44; }
+.badge-low { background: #fdf3d8; color: #946200; }
+.badge-unmatched { background: #fde8dd; color: #a53a0c; }
+.badge-neutral { background: #eceff4; color: #5a6675; }
+
+/* ---------- toast ---------- */
+.toast-stack {
+    position: fixed;
+    top: 72px;
+    right: 20px;
+    z-index: 1080;
+    width: 300px;
+}
+
+.toast-stack .alert {
+    padding: .55rem .8rem;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.table > :not(caption) > * > * {
+    padding: .6rem .75rem;
+}
+
+/* 表头与短字段不折行，窄屏交给 .table-responsive 横向滚动 */
+.table th {
+    white-space: nowrap;
+    font-size: 13px;
+    color: #5a6675;
+    font-weight: 500;
+}
+
+.table-responsive > .table {
+    min-width: 760px;
+}

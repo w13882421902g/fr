@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}统计看板 · 简易人脸识别系统{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-end justify-content-between mb-3">
+    <div>
+        <h1 class="h5 mb-1">统计看板</h1>
+        <p class="text-muted small mb-0" id="rangeText">今日识别数据</p>
+    </div>
+    <button class="btn btn-outline-secondary" id="btnRefresh">刷新数据</button>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm metric-card">
+            <div class="card-body">
+                <p class="metric-label mb-1">总识别次数</p>
+                <p class="metric-value mb-0" id="metricTotal">-</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm metric-card">
+            <div class="card-body">
+                <p class="metric-label mb-1">识别成功</p>
+                <p class="metric-value text-success mb-0" id="metricSuccess">-</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm metric-card">
+            <div class="card-body">
+                <p class="metric-label mb-1">失败 / 未通过</p>
+                <p class="metric-value text-danger mb-0" id="metricFailed">-</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm metric-card">
+            <div class="card-body">
+                <p class="metric-label mb-1">成功率</p>
+                <p class="metric-value mb-0" id="metricRate">-</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h6 mb-3">今日结果分布</h2>
+                <div class="chart-box" id="distChart"></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h6 mb-3">近 7 天识别次数</h2>
+                <div class="chart-box" id="trendChart"></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h6 mb-3">近 7 天成功次数排行（Top 8）</h2>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width:60px">排名</th>
+                                <th style="width:100px">编号</th>
+                                <th>姓名</th>
+                                <th>部门</th>
+                                <th style="width:120px">成功次数</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rankTable">
+                            <tr><td colspan="5" class="text-center text-muted py-3">加载中…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="d-none" id="dashboardConfig" data-url="{% url 'dashboard_data' %}"></div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'vendor/echarts.min.js' %}"></script>
+<script src="{% static 'js/common.js' %}"></script>
+<script src="{% static 'js/dashboard.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}人员管理 · 简易人脸识别系统{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-end justify-content-between mb-3">
+    <div>
+        <h1 class="h5 mb-1">人员管理</h1>
+        <p class="text-muted small mb-0">维护人员档案并为其录入人脸照片</p>
+    </div>
+    <button class="btn btn-primary" id="btnNewPerson">新增人员</button>
+</div>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body py-3">
+        <form class="row g-2 align-items-end" id="filterForm" onsubmit="return false;">
+            <div class="col-sm-4 col-lg-3">
+                <label class="form-label small text-muted mb-1">关键词</label>
+                <input type="text" class="form-control" id="filterKeyword" placeholder="编号或姓名">
+            </div>
+            <div class="col-sm-3 col-lg-2">
+                <label class="form-label small text-muted mb-1">状态</label>
+                <select class="form-select" id="filterStatus">
+                    <option value="">全部</option>
+                    <option value="active">在册</option>
+                    <option value="disabled">停用</option>
+                </select>
+            </div>
+            <div class="col-sm-3 col-lg-2">
+                <button class="btn btn-outline-primary w-100" id="btnSearch">查询</button>
+            </div>
+            <div class="col-sm-2 col-lg-2">
+                <button class="btn btn-outline-secondary w-100" id="btnReset">重置</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th style="width:110px">编号</th>
+                    <th>姓名</th>
+                    <th>部门</th>
+                    <th style="width:80px">状态</th>
+                    <th style="width:100px">人脸</th>
+                    <th>备注</th>
+                    <th style="width:230px" class="text-end">操作</th>
+                </tr>
+            </thead>
+            <tbody id="personTable">
+                <tr><td colspan="7" class="text-center text-muted py-4">加载中…</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer bg-white d-flex flex-wrap align-items-center justify-content-between">
+        <span class="small text-muted" id="pageInfo">-</span>
+        <nav>
+            <ul class="pagination pagination-sm mb-0" id="pager"></ul>
+        </nav>
+    </div>
+</div>
+
+<!-- 新增/编辑人员 -->
+<div class="modal fade" id="personModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="personForm">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="personModalTitle">新增人员</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="personId">
+                    <div class="mb-3">
+                        <label class="form-label">编号 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="personCode" maxlength="20" required
+                               placeholder="如 P001">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">姓名 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="personName" maxlength="30" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">部门 <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <select class="form-select" id="personDept" required>
+                                <option value="">请选择部门</option>
+                            </select>
+                            <a class="btn btn-outline-secondary" href="{% url 'department_page' %}"
+                               target="_blank" rel="noopener">管理</a>
+                        </div>
+                        <div class="form-text">部门选项来自「部门管理」，新增部门后重新打开本窗口即可看到</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">状态</label>
+                        <select class="form-select" id="personStatus">
+                            <option value="active">在册</option>
+                            <option value="disabled">停用</option>
+                        </select>
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label">备注</label>
+                        <input type="text" class="form-control" id="personRemark" maxlength="200">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 人脸管理 -->
+<div class="modal fade" id="faceModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">人脸照片 · <span id="faceModalPerson"></span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <label class="form-label small text-muted">录入新照片</label>
+                        <div class="face-upload" id="faceDrop">
+                            <img id="facePreview" class="d-none" alt="预览">
+                            <video id="faceVideo" class="d-none" playsinline autoplay muted></video>
+                            <div class="face-upload-hint" id="faceHint">
+                                点击选择图片<br><span class="small">或点下方「打开摄像头拍照」<br>JPG / PNG，人脸清晰正面</span>
+                            </div>
+                        </div>
+                        <input type="file" id="faceFile" accept="image/jpeg,image/png" class="d-none">
+                        <canvas id="faceCanvas" class="d-none"></canvas>
+                        <div class="d-grid gap-2 mt-2">
+                            <button class="btn btn-success" id="btnUploadFace" disabled>上传并提取特征</button>
+                            <button class="btn btn-outline-primary" id="btnCameraOpen">打开摄像头拍照</button>
+                            <button class="btn btn-primary d-none" id="btnCameraSnap">拍照</button>
+                            <button class="btn btn-outline-secondary d-none" id="btnCameraClose">关闭摄像头</button>
+                        </div>
+                        <p class="small text-muted mt-2 mb-0">一人只保留一张底库照片，重新上传会覆盖旧照片；服务端会重新检测人脸，不合规会被拒绝。</p>
+                    </div>
+                    <div class="col-md-7">
+                        <label class="form-label small text-muted">已录入照片</label>
+                        <div class="face-grid" id="faceGrid">
+                            <p class="text-muted small mb-0">加载中…</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="d-none" id="personConfig"
+     data-list="{% url 'person_list' %}"
+     data-create="{% url 'person_create' %}"
+     data-departments="{% url 'department_options' %}"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>window.CSRF_TOKEN = "{{ csrf_token }}";</script>
+<script src="{% static 'js/common.js' %}"></script>
+<script src="{% static 'js/persons.js' %}"></script>
+{% endblock %}

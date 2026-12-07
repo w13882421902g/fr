@@ -1,0 +1,78 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}简易人脸识别系统{% endblock %}</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+{% if user.is_authenticated %}
+<nav class="navbar navbar-expand-lg navbar-dark app-navbar">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand fw-semibold" href="{% url 'recognize_page' %}">简易人脸识别系统</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'recognize_page' %}active{% endif %}"
+                       href="{% url 'recognize_page' %}">人脸识别</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'person_page' %}active{% endif %}"
+                       href="{% url 'person_page' %}">人员管理</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'department_page' %}active{% endif %}"
+                       href="{% url 'department_page' %}">部门管理</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'record_page' %}active{% endif %}"
+                       href="{% url 'record_page' %}">识别记录</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'dashboard_page' %}active{% endif %}"
+                       href="{% url 'dashboard_page' %}">统计看板</a>
+                </li>
+                {% if user.is_staff %}
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'admin_page' %}active{% endif %}"
+                       href="{% url 'admin_page' %}">管理员</a>
+                </li>
+                {% endif %}
+            </ul>
+            <span class="navbar-text text-white-50 me-3 small">
+                当前账号：{{ user.username }}
+            </span>
+            <form method="post" action="{% url 'logout' %}" class="d-inline">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-outline-light">退出登录</button>
+            </form>
+        </div>
+    </div>
+</nav>
+{% endif %}
+
+<main class="{% if user.is_authenticated %}app-main{% else %}auth-main{% endif %}">
+    {% block content %}{% endblock %}
+</main>
+
+{% if messages %}
+<div class="toast-stack" id="djangoMessages">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags|default:'info' }} shadow-sm mb-2">{{ message }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="toast-stack" id="toastStack"></div>
+
+<script src="{% static 'vendor/bootstrap.bundle.min.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
