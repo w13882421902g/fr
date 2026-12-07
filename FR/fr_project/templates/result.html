@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}识别结果 · 人脸识别系统{% endblock %}
+{% block content %}
+<div class="card result-card">
+  <h2>识别结果</h2>
+  {% if record.result == "match" %}
+    <div class="badge match">识别成功</div>
+    <p class="big">{{ record.matched_name }}</p>
+    <p>相似度距离：{{ record.distance|floatformat:4 }}</p>
+  {% elif record.result == "no_face" %}
+    <div class="badge noface">未检测到人脸</div>
+    <p>{{ record.message }}</p>
+  {% else %}
+    <div class="badge unknown">未匹配</div>
+    <p>{{ record.message }}</p>
+    {% if record.distance %}<p>最近距离：{{ record.distance|floatformat:4 }}</p>{% endif %}
+  {% endif %}
+  <p class="hint">识别时间：{{ record.created_at|date:"Y-m-d H:i:s" }}</p>
+  <div class="actions">
+    <a class="btn" href="{% url 'fr:recognize' %}">再次识别</a>
+    <a class="btn" href="{% url 'fr:records' %}">查看记录</a>
+  </div>
+</div>
+{% endblock %}

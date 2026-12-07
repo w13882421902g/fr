@@ -1,0 +1,11 @@
+# Django 后端
+Django>=4.2,<5.0
+
+# 人脸检测与比对（依赖 dlib，安装时会自动编译/下载对应 wheel）
+face_recognition>=1.3.0
+
+# 图片字段支持
+Pillow>=10.0.0
+
+# face_recognition_models 旧版依赖 pkg_resources，需保留在 <81
+setuptools<81

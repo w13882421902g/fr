@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}人员录入 · 人脸识别系统{% endblock %}
+{% block content %}
+<div class="two-col">
+  <div class="card">
+    <h2>登记人员</h2>
+    <form method="post" enctype="multipart/form-data" class="form" id="enroll-form">
+      {% csrf_token %}
+      <label>姓名
+        <input type="text" name="name" required>
+      </label>
+      <label>工号/学号
+        <input type="text" name="employee_no" required>
+      </label>
+
+      <fieldset class="photo-source">
+        <legend>库底照片（清晰正面照，二选一）</legend>
+
+        <div class="source-row">
+          <input type="radio" name="source" id="source-file" value="file" checked>
+          <label for="source-file">选择文件上传</label>
+          <input type="file" name="photo" id="file-input" accept="image/*">
+        </div>
+
+        <div class="source-row">
+          <input type="radio" name="source" id="source-camera" value="camera">
+          <label for="source-camera">摄像头拍照</label>
+        </div>
+
+        <div class="camera-box" id="enroll-camera-box" hidden>
+          <video id="enroll-video" autoplay playsinline></video>
+          <canvas id="enroll-canvas" hidden></canvas>
+          <div class="actions">
+            <button type="button" id="enroll-start" class="btn">打开摄像头</button>
+            <button type="button" id="enroll-snap" class="btn primary" disabled>拍照</button>
+            <label class="mirror-toggle"><input type="checkbox" id="enroll-mirror" checked> 镜像画面</label>
+          </div>
+          <img id="enroll-preview" class="photo-preview" alt="拍照预览" hidden>
+        </div>
+      </fieldset>
+
+      <input type="hidden" name="camera_image" id="camera-image">
+      <button type="submit" class="btn primary">提交登记</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>已登记人员（{{ persons|length }}）</h2>
+    <table class="table">
+      <thead><tr><th>姓名</th><th>工号/学号</th><th>照片</th></tr></thead>
+      <tbody>
+      {% for p in persons %}
+        <tr>
+          <td>{{ p.name }}</td>
+          <td>{{ p.employee_no }}</td>
+          <td>{% if p.photo %}<img src="{{ p.photo.url }}" class="thumb" alt="{{ p.name }}">{% endif %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="3" class="empty">暂无登记人员</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<script src="{% static 'js/enroll.js' %}"></script>
+{% endblock %}

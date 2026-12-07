@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}管理员管理 · 人脸识别系统{% endblock %}
+{% block content %}
+<div class="two-col">
+  <div class="card">
+    <h2>添加管理员</h2>
+    <form method="post" class="form">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="create">
+      <label>用户名
+        <input type="text" name="username" required>
+      </label>
+      <label>密码
+        <input type="password" name="password" required>
+      </label>
+      <label>确认密码
+        <input type="password" name="confirm" required>
+      </label>
+      <button type="submit" class="btn primary">创建管理员</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>管理员列表（{{ users|length }}）</h2>
+    <table class="table">
+      <thead><tr><th>用户名</th><th>创建时间</th><th>操作</th></tr></thead>
+      <tbody>
+      {% for u in users %}
+        <tr>
+          <td>{{ u.username }}{% if u.pk == current_id %}（当前账号）{% endif %}</td>
+          <td>{{ u.date_joined|date:"Y-m-d H:i" }}</td>
+          <td>
+            {% if u.pk != current_id %}
+            <form method="post" style="display:inline" onsubmit="return confirm('确认删除管理员 {{ u.username }}？')">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="delete">
+              <input type="hidden" name="user_id" value="{{ u.pk }}">
+              <button type="submit" class="btn danger-sm">删除</button>
+            </form>
+            {% else %}
+            <span class="hint">不可删除</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="3" class="empty">暂无管理员</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
